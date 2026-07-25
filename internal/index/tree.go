@@ -33,6 +33,14 @@ type Tree struct {
 	polyVCount []uint16
 	polyID     []uint32
 
+	// polyBBoxes is a parallel array of per-polygon AABBs
+	// in the same int32 Mercator units as vx/vy. Indexed
+	// the same way as the other polyMeta slices: by the
+	// leaf-child value. Used by Lookup as a pre-filter
+	// before calling PNPOLY: a point cannot be inside a
+	// polygon unless it lies within the polygon's bbox.
+	polyBBoxes []bbox
+
 	// backend is non-nil if the Tree's slices are backed by
 	// an mmap region (see LoadMmap). It must be released via
 	// Close. For in-memory trees (Build) it stays nil.
@@ -95,6 +103,7 @@ func Build(polys []Polygon) *Tree {
 	polyOff := make([]uint32, 0, len(polys))
 	polyVCount := make([]uint16, 0, len(polys))
 	polyID := make([]uint32, 0, len(polys))
+	polyBBoxes := make([]bbox, 0, len(polys))
 	entries := make([]leafEntry, 0, len(polys))
 
 	for _, p := range polys {
@@ -128,6 +137,7 @@ func Build(polys []Polygon) *Tree {
 		polyOff = append(polyOff, off)
 		polyVCount = append(polyVCount, uint16(len(p.Lon)))
 		polyID = append(polyID, p.ID)
+		polyBBoxes = append(polyBBoxes, bbox{minX: minX, minY: minY, maxX: maxX, maxY: maxY})
 		// Hilbert value at the centre of the bbox.
 		cx := (minX + maxX) / 2
 		cy := (minY + maxY) / 2
@@ -147,6 +157,7 @@ func Build(polys []Polygon) *Tree {
 	t.polyOff = polyOff
 	t.polyVCount = polyVCount
 	t.polyID = polyID
+	t.polyBBoxes = polyBBoxes
 
 	if len(entries) == 0 {
 		return t
@@ -279,9 +290,15 @@ func Build(polys []Polygon) *Tree {
 	// 4. Reorder polyMeta in Hilbert order. The Hilbert sort
 	// permutes `entries`; we must permute t.poly* accordingly.
 	// Easiest: rebuild the meta slices in the new order.
+	// polyBBoxes is parallel to the other polyMeta arrays
+	// and must be reordered with them — otherwise Lookup's
+	// bbox pre-check would read the bbox of a *different*
+	// polygon and could reject points that PNPOLY would
+	// otherwise accept.
 	newPolyOff := make([]uint32, len(entries))
 	newPolyVCount := make([]uint16, len(entries))
 	newPolyID := make([]uint32, len(entries))
+	newPolyBBoxes := make([]bbox, len(entries))
 	for newIdx, e := range entries {
 		// `e.origIdx` is the original polygon index in the
 		// input (and the original polyMeta). We move it to
@@ -290,10 +307,12 @@ func Build(polys []Polygon) *Tree {
 		newPolyOff[newIdx] = t.polyOff[e.origIdx]
 		newPolyVCount[newIdx] = t.polyVCount[e.origIdx]
 		newPolyID[newIdx] = t.polyID[e.origIdx]
+		newPolyBBoxes[newIdx] = t.polyBBoxes[e.origIdx]
 	}
 	t.polyOff = newPolyOff
 	t.polyVCount = newPolyVCount
 	t.polyID = newPolyID
+	t.polyBBoxes = newPolyBBoxes
 
 	// 5. Lay out nodes top-down. Final order in t.nodes:
 	//    [ root, root's children, ..., leaves ].

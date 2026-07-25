@@ -98,6 +98,9 @@ func TestMmapSaveLoad(t *testing.T) {
 	if !reflect.DeepEqual(loaded.vy, orig.vy) {
 		t.Errorf("vy mismatch")
 	}
+	if !reflect.DeepEqual(loaded.polyBBoxes, orig.polyBBoxes) {
+		t.Errorf("polyBBoxes mismatch")
+	}
 
 	// 5) Hit/miss behaviour must be identical for every probe.
 	for i := 0; i < 1000; i++ {

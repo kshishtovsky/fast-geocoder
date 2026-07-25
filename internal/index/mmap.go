@@ -17,10 +17,10 @@ import (
 //
 // File layout (all little-endian; matches the host on x86-64):
 //
-//	┌───────────── Header (headerSize bytes) ─────────────┐
+//	┌───────────── Header (headerSize bytes — 96) ─────────┐
 //	│ off  size  field                                      │
 //	│   0    4   magic   [4]byte{'G','C','D','R'}           │
-//	│   4    4   version uint32 (currently = 1)             │
+//	│   4    4   version uint32 (currently = 2)             │
 //	│   8    4   flags   uint32 (bit 0 = native endian)     │
 //	│  12    4   _pad0   uint32 (alignment to 8)            │
 //	│  16    8   nodesCount     uint64                      │
@@ -30,34 +30,42 @@ import (
 //	│  48    8   polyIDCount    uint64                      │
 //	│  56    8   vxCount        uint64                      │
 //	│  64    8   vyCount        uint64                      │
-//	│  72    8   reserved       uint64                      │
+//	│  72    8   polyBBoxCount  uint64                      │
+//	│  80    8   reserved       uint64                      │
+//	│  88    8   _pad1          uint64 (alignment to 16)    │
 //	├───────────── Payload (back-to-back raw arrays) ───────┤
-//	│  80  N1   rNode[]            sizeof(rNode) = 64 B      │
+//	│  96  N1   rNode[]            sizeof(rNode) = 64 B      │
 //	│  ?   N2   children[] uint32                          │
 //	│  ?   N3   polyOff[]  uint32                          │
-//	│  ?   N4   polyVCount[] uint16 (padded to N4×2 B)     │
+//	│  ?   N4   polyVCount[] uint16                        │
 //	│  ?   N5   polyID[]   uint32                          │
 //	│  ?   N6   vx[]       int32                           │
 //	│  ?   N7   vy[]       int32                           │
+//	│  ?   N8   polyBBoxes[] bbox (16 B each)              │
 //	└──────────────────────────────────────────────────────┘
 //
 // Endianness: native. Files are NOT portable across
 // architectures; the flag bit 0 records this. We only target
 // little-endian (x86-64 / ARM64 in LE configuration).
 //
-// Alignment: header is 80 B, so the payload starts at a
-// 16-byte boundary. rNode is 64 B (1 cache line), so the
-// entire payload is naturally aligned for both 4- and 8-byte
-// element types.
+// Alignment: header is 96 B (16-byte aligned), so the
+// payload starts at a 16-byte boundary. rNode is 64 B
+// (1 cache line), so the entire payload is naturally aligned
+// for both 4- and 8-byte element types. bbox is 16 B
+// (4×int32) and is dense, so the polyBBoxes stream stays
+// 16-byte aligned.
 
 // magic is the 4-byte file signature.
 var magic = [4]byte{'G', 'C', 'D', 'R'}
 
 // formatVersion is bumped on any incompatible change.
-const formatVersion uint32 = 1
+//
+//	v1: original layout (no polyBBoxCount, no polyBBoxes).
+//	v2: added per-polygon bbox pre-filter (this branch).
+const formatVersion uint32 = 2
 
 // headerSize is the on-disk size of the header.
-const headerSize = 80
+const headerSize = 96
 
 // nativeEndianFlag: bit 0 set means little-endian (our only
 // supported platform). Reads reject other values.
@@ -79,7 +87,9 @@ type fileHeader struct {
 	PolyIDCount     uint64
 	VxCount         uint64
 	VyCount         uint64
+	PolyBBoxCount   uint64
 	Reserved        uint64
+	_pad1           uint64
 }
 
 // encodeHeader writes the header into the first headerSize bytes
@@ -98,7 +108,9 @@ func encodeHeader(h *fileHeader, buf []byte) {
 	binary.LittleEndian.PutUint64(buf[48:56], h.PolyIDCount)
 	binary.LittleEndian.PutUint64(buf[56:64], h.VxCount)
 	binary.LittleEndian.PutUint64(buf[64:72], h.VyCount)
-	binary.LittleEndian.PutUint64(buf[72:80], h.Reserved)
+	binary.LittleEndian.PutUint64(buf[72:80], h.PolyBBoxCount)
+	binary.LittleEndian.PutUint64(buf[80:88], h.Reserved)
+	binary.LittleEndian.PutUint64(buf[88:96], h._pad1)
 	copy(buf[0:4], h.Magic[:])
 }
 
@@ -131,7 +143,9 @@ func decodeHeaderZeroCopy(p unsafe.Pointer) (fileHeader, error) {
 	h.PolyIDCount = binary.LittleEndian.Uint64(buf[48:56])
 	h.VxCount = binary.LittleEndian.Uint64(buf[56:64])
 	h.VyCount = binary.LittleEndian.Uint64(buf[64:72])
-	h.Reserved = binary.LittleEndian.Uint64(buf[72:80])
+	h.PolyBBoxCount = binary.LittleEndian.Uint64(buf[72:80])
+	h.Reserved = binary.LittleEndian.Uint64(buf[80:88])
+	h._pad1 = binary.LittleEndian.Uint64(buf[88:96])
 	return h, nil
 }
 
@@ -151,13 +165,15 @@ func (t *Tree) Save(path string) error {
 	// many bytes each slice will contribute to keep the
 	// header counts honest.
 	rNodeSize := int(unsafe.Sizeof(rNode{}))
+	bboxSize := int(unsafe.Sizeof(bbox{}))
 	payloadSize := rNodeSize*len(t.nodes) +
 		4*len(t.children) +
 		4*len(t.polyOff) +
 		2*len(t.polyVCount) +
 		4*len(t.polyID) +
 		4*len(t.vx) +
-		4*len(t.vy)
+		4*len(t.vy) +
+		bboxSize*len(t.polyBBoxes)
 
 	hdr := fileHeader{
 		Magic:           magic,
@@ -170,6 +186,7 @@ func (t *Tree) Save(path string) error {
 		PolyIDCount:     uint64(len(t.polyID)),
 		VxCount:         uint64(len(t.vx)),
 		VyCount:         uint64(len(t.vy)),
+		PolyBBoxCount:   uint64(len(t.polyBBoxes)),
 	}
 
 	f, err := os.Create(path)
@@ -236,7 +253,14 @@ func (t *Tree) Save(path string) error {
 		_ = f.Close()
 		return err2
 	}
-	if _, err2 = writeSlice(off, unsafe.Pointer(unsafe.SliceData(t.vy)), 4*len(t.vy)); err2 != nil {
+	off, err2 = writeSlice(off, unsafe.Pointer(unsafe.SliceData(t.vy)), 4*len(t.vy))
+	if err2 != nil {
+		_ = f.Close()
+		return err2
+	}
+	// Last slice: discard the offset to keep the linter
+	// (ineffassign) quiet; the file has been fully written.
+	if _, err2 = writeSlice(off, unsafe.Pointer(unsafe.SliceData(t.polyBBoxes)), bboxSize*len(t.polyBBoxes)); err2 != nil {
 		_ = f.Close()
 		return err2
 	}
@@ -345,16 +369,28 @@ func decodeMmap(be *mmapBackend) (*Tree, error) {
 
 	// Sanity-check the payload size against the on-disk length.
 	rNodeSize := int(unsafe.Sizeof(rNode{}))
+	bboxSize := int(unsafe.Sizeof(bbox{}))
 	payloadSize := rNodeSize*int(hdr.NodesCount) +
 		4*int(hdr.ChildrenCount) +
 		4*int(hdr.PolyOffCount) +
 		2*int(hdr.PolyVCountCount) +
 		4*int(hdr.PolyIDCount) +
 		4*int(hdr.VxCount) +
-		4*int(hdr.VyCount)
+		4*int(hdr.VyCount) +
+		bboxSize*int(hdr.PolyBBoxCount)
 	if headerSize+payloadSize > be.length {
 		return nil, fmt.Errorf("file truncated: need %d, have %d",
 			headerSize+payloadSize, be.length)
+	}
+
+	// Sanity-check: the parallel polyMeta arrays and the
+	// polyBBoxes array must agree in length, otherwise
+	// Lookup would index out of bounds.
+	if int(hdr.PolyOffCount) != int(hdr.PolyBBoxCount) ||
+		int(hdr.PolyVCountCount) != int(hdr.PolyBBoxCount) ||
+		int(hdr.PolyIDCount) != int(hdr.PolyBBoxCount) {
+		return nil, fmt.Errorf("poly meta length mismatch: off=%d vCount=%d id=%d bbox=%d",
+			hdr.PolyOffCount, hdr.PolyVCountCount, hdr.PolyIDCount, hdr.PolyBBoxCount)
 	}
 
 	// Compute offsets to each section within the mmap region.
@@ -376,6 +412,8 @@ func decodeMmap(be *mmapBackend) (*Tree, error) {
 		count: int(hdr.VxCount), esz: 4}
 	vySec := section{offset: vxSec.offset + vxSec.count*vxSec.esz,
 		count: int(hdr.VyCount), esz: 4}
+	bboxSec := section{offset: vySec.offset + vySec.count*vySec.esz,
+		count: int(hdr.PolyBBoxCount), esz: bboxSize}
 
 	// mmapData points at the start of the mmap region.
 	mmapData := unsafe.Pointer(&be.data[0])
@@ -398,6 +436,7 @@ func decodeMmap(be *mmapBackend) (*Tree, error) {
 	t.polyID = unsafe.Slice((*uint32)(unsafe.Add(mmapData, idSec.offset)), idSec.count)
 	t.vx = unsafe.Slice((*int32)(unsafe.Add(mmapData, vxSec.offset)), vxSec.count)
 	t.vy = unsafe.Slice((*int32)(unsafe.Add(mmapData, vySec.offset)), vySec.count)
+	t.polyBBoxes = unsafe.Slice((*bbox)(unsafe.Add(mmapData, bboxSec.offset)), bboxSec.count)
 
 	return t, nil
 }
