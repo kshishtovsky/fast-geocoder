@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/medovarov/geocoder/internal/index"
+	"github.com/kshishtovsky/fast-geocoder/internal/index"
 )
 
 // BenchmarkHTTPServer measures the full HTTP/JSON roundtrip

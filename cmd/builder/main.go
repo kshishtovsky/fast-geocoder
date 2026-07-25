@@ -18,8 +18,8 @@ import (
 	"os"
 	"time"
 
-	"github.com/medovarov/geocoder/internal/geojson"
-	"github.com/medovarov/geocoder/internal/index"
+	"github.com/kshishtovsky/fast-geocoder/internal/geojson"
+	"github.com/kshishtovsky/fast-geocoder/internal/index"
 )
 
 func main() {

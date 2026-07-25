@@ -12,7 +12,7 @@
 // versions:
 // 	protoc-gen-go v1.36.11
 // 	protoc        v7.34.1
-// source: geocoder.proto
+// source: api/geocoder/geocoder.proto
 
 package geocoderpb
 
@@ -42,7 +42,7 @@ type Point struct {
 
 func (x *Point) Reset() {
 	*x = Point{}
-	mi := &file_geocoder_proto_msgTypes[0]
+	mi := &file_api_geocoder_geocoder_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -54,7 +54,7 @@ func (x *Point) String() string {
 func (*Point) ProtoMessage() {}
 
 func (x *Point) ProtoReflect() protoreflect.Message {
-	mi := &file_geocoder_proto_msgTypes[0]
+	mi := &file_api_geocoder_geocoder_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -67,7 +67,7 @@ func (x *Point) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Point.ProtoReflect.Descriptor instead.
 func (*Point) Descriptor() ([]byte, []int) {
-	return file_geocoder_proto_rawDescGZIP(), []int{0}
+	return file_api_geocoder_geocoder_proto_rawDescGZIP(), []int{0}
 }
 
 func (x *Point) GetLat() float64 {
@@ -94,7 +94,7 @@ type LookupRequest struct {
 
 func (x *LookupRequest) Reset() {
 	*x = LookupRequest{}
-	mi := &file_geocoder_proto_msgTypes[1]
+	mi := &file_api_geocoder_geocoder_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -106,7 +106,7 @@ func (x *LookupRequest) String() string {
 func (*LookupRequest) ProtoMessage() {}
 
 func (x *LookupRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_geocoder_proto_msgTypes[1]
+	mi := &file_api_geocoder_geocoder_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -119,7 +119,7 @@ func (x *LookupRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LookupRequest.ProtoReflect.Descriptor instead.
 func (*LookupRequest) Descriptor() ([]byte, []int) {
-	return file_geocoder_proto_rawDescGZIP(), []int{1}
+	return file_api_geocoder_geocoder_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *LookupRequest) GetPoint() *Point {
@@ -145,7 +145,7 @@ type LookupResponse struct {
 
 func (x *LookupResponse) Reset() {
 	*x = LookupResponse{}
-	mi := &file_geocoder_proto_msgTypes[2]
+	mi := &file_api_geocoder_geocoder_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -157,7 +157,7 @@ func (x *LookupResponse) String() string {
 func (*LookupResponse) ProtoMessage() {}
 
 func (x *LookupResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_geocoder_proto_msgTypes[2]
+	mi := &file_api_geocoder_geocoder_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -170,7 +170,7 @@ func (x *LookupResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LookupResponse.ProtoReflect.Descriptor instead.
 func (*LookupResponse) Descriptor() ([]byte, []int) {
-	return file_geocoder_proto_rawDescGZIP(), []int{2}
+	return file_api_geocoder_geocoder_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *LookupResponse) GetFound() bool {
@@ -187,11 +187,11 @@ func (x *LookupResponse) GetPolygonId() uint32 {
 	return 0
 }
 
-var File_geocoder_proto protoreflect.FileDescriptor
+var File_api_geocoder_geocoder_proto protoreflect.FileDescriptor
 
-const file_geocoder_proto_rawDesc = "" +
+const file_api_geocoder_geocoder_proto_rawDesc = "" +
 	"\n" +
-	"\x0egeocoder.proto\x12\vgeocoder.v1\"+\n" +
+	"\x1bapi/geocoder/geocoder.proto\x12\vgeocoder.v1\"+\n" +
 	"\x05Point\x12\x10\n" +
 	"\x03lat\x18\x01 \x01(\x01R\x03lat\x12\x10\n" +
 	"\x03lon\x18\x02 \x01(\x01R\x03lon\"9\n" +
@@ -202,27 +202,27 @@ const file_geocoder_proto_rawDesc = "" +
 	"\n" +
 	"polygon_id\x18\x02 \x01(\rR\tpolygonId2M\n" +
 	"\bGeocoder\x12A\n" +
-	"\x06Lookup\x12\x1a.geocoder.v1.LookupRequest\x1a\x1b.geocoder.v1.LookupResponseB7Z5github.com/medovarov/geocoder/api/geocoder;geocoderpbb\x06proto3"
+	"\x06Lookup\x12\x1a.geocoder.v1.LookupRequest\x1a\x1b.geocoder.v1.LookupResponseB?Z=github.com/kshishtovsky/fast-geocoder/api/geocoder;geocoderpbb\x06proto3"
 
 var (
-	file_geocoder_proto_rawDescOnce sync.Once
-	file_geocoder_proto_rawDescData []byte
+	file_api_geocoder_geocoder_proto_rawDescOnce sync.Once
+	file_api_geocoder_geocoder_proto_rawDescData []byte
 )
 
-func file_geocoder_proto_rawDescGZIP() []byte {
-	file_geocoder_proto_rawDescOnce.Do(func() {
-		file_geocoder_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_geocoder_proto_rawDesc), len(file_geocoder_proto_rawDesc)))
+func file_api_geocoder_geocoder_proto_rawDescGZIP() []byte {
+	file_api_geocoder_geocoder_proto_rawDescOnce.Do(func() {
+		file_api_geocoder_geocoder_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_api_geocoder_geocoder_proto_rawDesc), len(file_api_geocoder_geocoder_proto_rawDesc)))
 	})
-	return file_geocoder_proto_rawDescData
+	return file_api_geocoder_geocoder_proto_rawDescData
 }
 
-var file_geocoder_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
-var file_geocoder_proto_goTypes = []any{
+var file_api_geocoder_geocoder_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
+var file_api_geocoder_geocoder_proto_goTypes = []any{
 	(*Point)(nil),          // 0: geocoder.v1.Point
 	(*LookupRequest)(nil),  // 1: geocoder.v1.LookupRequest
 	(*LookupResponse)(nil), // 2: geocoder.v1.LookupResponse
 }
-var file_geocoder_proto_depIdxs = []int32{
+var file_api_geocoder_geocoder_proto_depIdxs = []int32{
 	0, // 0: geocoder.v1.LookupRequest.point:type_name -> geocoder.v1.Point
 	1, // 1: geocoder.v1.Geocoder.Lookup:input_type -> geocoder.v1.LookupRequest
 	2, // 2: geocoder.v1.Geocoder.Lookup:output_type -> geocoder.v1.LookupResponse
@@ -233,26 +233,26 @@ var file_geocoder_proto_depIdxs = []int32{
 	0, // [0:1] is the sub-list for field type_name
 }
 
-func init() { file_geocoder_proto_init() }
-func file_geocoder_proto_init() {
-	if File_geocoder_proto != nil {
+func init() { file_api_geocoder_geocoder_proto_init() }
+func file_api_geocoder_geocoder_proto_init() {
+	if File_api_geocoder_geocoder_proto != nil {
 		return
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
-			RawDescriptor: unsafe.Slice(unsafe.StringData(file_geocoder_proto_rawDesc), len(file_geocoder_proto_rawDesc)),
+			RawDescriptor: unsafe.Slice(unsafe.StringData(file_api_geocoder_geocoder_proto_rawDesc), len(file_api_geocoder_geocoder_proto_rawDesc)),
 			NumEnums:      0,
 			NumMessages:   3,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
-		GoTypes:           file_geocoder_proto_goTypes,
-		DependencyIndexes: file_geocoder_proto_depIdxs,
-		MessageInfos:      file_geocoder_proto_msgTypes,
+		GoTypes:           file_api_geocoder_geocoder_proto_goTypes,
+		DependencyIndexes: file_api_geocoder_geocoder_proto_depIdxs,
+		MessageInfos:      file_api_geocoder_geocoder_proto_msgTypes,
 	}.Build()
-	File_geocoder_proto = out.File
-	file_geocoder_proto_goTypes = nil
-	file_geocoder_proto_depIdxs = nil
+	File_api_geocoder_geocoder_proto = out.File
+	file_api_geocoder_geocoder_proto_goTypes = nil
+	file_api_geocoder_geocoder_proto_depIdxs = nil
 }

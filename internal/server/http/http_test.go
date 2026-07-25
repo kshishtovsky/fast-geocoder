@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/medovarov/geocoder/internal/index"
+	"github.com/kshishtovsky/fast-geocoder/internal/index"
 )
 
 // makeServer constructs a Server backed by a small in-memory

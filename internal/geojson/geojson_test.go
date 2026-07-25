@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/medovarov/geocoder/internal/geometry"
+	"github.com/kshishtovsky/fast-geocoder/internal/geometry"
 )
 
 const smallGeoJSON = `{

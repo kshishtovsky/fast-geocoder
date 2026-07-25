@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	geocoderpb "github.com/medovarov/geocoder/api/geocoder"
-	"github.com/medovarov/geocoder/internal/index"
+	geocoderpb "github.com/kshishtovsky/fast-geocoder/api/geocoder"
+	"github.com/kshishtovsky/fast-geocoder/internal/index"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/test/bufconn"

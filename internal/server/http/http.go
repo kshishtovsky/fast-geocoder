@@ -22,7 +22,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/medovarov/geocoder/internal/index"
+	"github.com/kshishtovsky/fast-geocoder/internal/index"
 )
 
 // response is the JSON shape returned by /lookup. It is

@@ -1,4 +1,4 @@
-module github.com/medovarov/geocoder
+module github.com/kshishtovsky/fast-geocoder
 
 go 1.26.3
 

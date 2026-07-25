@@ -206,7 +206,7 @@ generated Go bindings live in `api/geocoder/geocoder.pb.go` and
 ### Go library
 
 ```go
-import "github.com/medovarov/geocoder/internal/index"
+import "github.com/kshishtovsky/fast-geocoder/internal/index"
 
 tree, err := index.LoadMmap("data/countries.bin")
 if err != nil { /* … */ }

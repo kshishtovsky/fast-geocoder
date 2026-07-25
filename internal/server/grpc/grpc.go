@@ -11,8 +11,8 @@ package grpcserver
 import (
 	"context"
 
-	geocoderpb "github.com/medovarov/geocoder/api/geocoder"
-	"github.com/medovarov/geocoder/internal/index"
+	geocoderpb "github.com/kshishtovsky/fast-geocoder/api/geocoder"
+	"github.com/kshishtovsky/fast-geocoder/internal/index"
 )
 
 // Server is the gRPC-side wrapper around an *index.Tree.

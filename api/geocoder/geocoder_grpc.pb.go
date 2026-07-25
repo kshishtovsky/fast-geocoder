@@ -12,7 +12,7 @@
 // versions:
 // - protoc-gen-go-grpc v1.6.2
 // - protoc             v7.34.1
-// source: geocoder.proto
+// source: api/geocoder/geocoder.proto
 
 package geocoderpb
 
@@ -135,5 +135,5 @@ var Geocoder_ServiceDesc = grpc.ServiceDesc{
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
-	Metadata: "geocoder.proto",
+	Metadata: "api/geocoder/geocoder.proto",
 }

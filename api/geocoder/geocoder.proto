@@ -12,7 +12,7 @@ syntax = "proto3";
 
 package geocoder.v1;
 
-option go_package = "github.com/medovarov/geocoder/api/geocoder;geocoderpb";
+option go_package = "github.com/kshishtovsky/fast-geocoder/api/geocoder;geocoderpb";
 
 // Point is a WGS-84 geographic coordinate in degrees.
 message Point {

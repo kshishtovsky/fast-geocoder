@@ -28,10 +28,10 @@ import (
 	"syscall"
 	"time"
 
-	geocoderpb "github.com/medovarov/geocoder/api/geocoder"
-	"github.com/medovarov/geocoder/internal/index"
-	grpcserver "github.com/medovarov/geocoder/internal/server/grpc"
-	httpserver "github.com/medovarov/geocoder/internal/server/http"
+	geocoderpb "github.com/kshishtovsky/fast-geocoder/api/geocoder"
+	"github.com/kshishtovsky/fast-geocoder/internal/index"
+	grpcserver "github.com/kshishtovsky/fast-geocoder/internal/server/grpc"
+	httpserver "github.com/kshishtovsky/fast-geocoder/internal/server/http"
 	"google.golang.org/grpc"
 )
 

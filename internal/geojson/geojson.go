@@ -16,8 +16,8 @@ import (
 	"os"
 	"strconv"
 
-	"github.com/medovarov/geocoder/internal/geometry"
-	"github.com/medovarov/geocoder/internal/simplify"
+	"github.com/kshishtovsky/fast-geocoder/internal/geometry"
+	"github.com/kshishtovsky/fast-geocoder/internal/simplify"
 )
 
 // Polygon is one output polygon. Coordinates are degrees
