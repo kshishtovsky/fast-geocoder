@@ -1,0 +1,76 @@
+version: "2"
+
+run:
+  timeout: 5m
+  tests: true
+  build-tags: []
+
+linters:
+  default: none
+  enable:
+    - errcheck       # unchecked errors
+    - govet          # std vet
+    - ineffassign    # unused assignments
+    - staticcheck    # static analysis (unused, etc.)
+    - unused         # unused locals/results
+    - copyloopvar    # loop variable capture (Go 1.22+)
+    - gocritic       # opinionated checks
+    - misspell       # spelling
+    - prealloc       # slice pre-allocation suggestions
+    - revive         # golint replacement
+    - unconvert      # unnecessary conversions
+    - unparam        # unused function params
+
+  settings:
+    gocritic:
+      enabled-tags:
+        - diagnostic
+        - performance
+        - style
+      disabled-checks:
+        - dupImport
+        - ifElseChain
+        - hugeParam
+
+    revive:
+      severity: error
+      rules:
+        - name: var-naming
+        - name: exported
+        - name: package-comments
+        - name: error-strings
+        - name: error-naming
+        - name: if-return
+        - name: unused-parameter
+          disabled: true
+
+    govet:
+      enable-all: true
+      disable:
+        - fieldalignment   # too noisy for value-types layout
+
+    staticcheck:
+      checks:
+        - all
+        - -SA1019  # allow deprecated (transitional)
+
+  exclusions:
+    rules:
+      - path: _test\.go
+        linters:
+          - gocritic
+          - prealloc
+      - path: benchmarks?.*\.go
+        linters:
+          - prealloc
+          - gocritic
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
+  new: false
+
+output:
+  format: colored-line-number
+  print-issued-lines: true
+  print-linter-name: true
