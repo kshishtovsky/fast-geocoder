@@ -64,6 +64,9 @@ linters:
         linters:
           - prealloc
           - gocritic
+      - path: internal/index/rnode\.go
+        linters:
+          - unused  # padding fields are intentional cache-line alignment
 
 issues:
   max-issues-per-linter: 0
