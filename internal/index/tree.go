@@ -32,6 +32,21 @@ type Tree struct {
 	polyOff    []uint32
 	polyVCount []uint16
 	polyID     []uint32
+
+	// backend is non-nil if the Tree's slices are backed by
+	// an mmap region (see LoadMmap). It must be released via
+	// Close. For in-memory trees (Build) it stays nil.
+	backend *mmapBackend
+}
+
+// Close releases the OS resources held by a mmap-loaded Tree.
+// For in-memory trees (those created by Build), Close is a
+// no-op. It is safe to call Close on a nil receiver.
+func (t *Tree) Close() error {
+	if t == nil || t.backend == nil {
+		return nil
+	}
+	return t.backend.Close()
 }
 
 // Polygon is one input polygon. Vertices are (Lon, Lat) in
