@@ -30,6 +30,18 @@ func (t *Tree) lookupNode(idx uint32, px, py int32) (uint32, bool) {
 		co := n.childOff
 		for k := uint32(0); k < uint32(n.childCount); k++ {
 			polyIdx := t.children[co+k]
+			// Pre-filter: the point can only be inside
+			// this polygon if it lies within the polygon's
+			// own bounding box. The leaf's own bbox is
+			// already checked above, but the leaf holds
+			// up to fanout polygons whose bboxes are
+			// arbitrarily smaller. Skipping the ray-cast
+			// for non-overlapping polygons is the single
+			// biggest optimisation in the pipeline.
+			b := t.polyBBoxes[polyIdx]
+			if px < b.minX || px > b.maxX || py < b.minY || py > b.maxY {
+				continue
+			}
 			off := t.polyOff[polyIdx]
 			count := int(t.polyVCount[polyIdx])
 			if PNPOLY(px, py, t.vx, t.vy, int(off), count) {
