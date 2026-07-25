@@ -4,4 +4,9 @@
 *.test
 *.out
 coverage.*
-*.prof
+
+# Pipeline artefacts. The .bin is intentionally tracked
+# (so reviewers can run the benchmark without re-fetching
+# Natural Earth); the GeoJSON is NOT — the e2e_benchmark.sh
+# script regenerates it on demand.
+data/*.geojson
